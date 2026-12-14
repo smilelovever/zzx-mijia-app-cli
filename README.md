@@ -21,7 +21,7 @@ AIGC:
 
 ## 更新内容
 
-### v0.1.5 · 路由器形态的主中枢 · 待发布
+### v0.1.5 · 路由器形态的主中枢 · 2026-12-14
 
 - 支持主中枢由路由器承担的家庭：部分家庭的中枢能力运行在主路由（如 `xiaomi.router.rp02`）上，而不再是独立的中枢网关。此前 `geek.*` 工具只按型号和规格识别 `hub|gateway`，这类家庭会误报“Select an available Central Hub from device.list.”。现在路由器形态的设备会用云端 `miIO.get_autowebconfig_url` 实际验证，只有真正响应极客版配置地址的路由器才被当作中枢，普通子路由仍会被拒绝。
 - 验证方式：同一家庭内有 1 台 rp02 主路由和 5 台 rp03 子路由时，只有 rp02 能通过，`geek.list` / `geek.get` / `geek.graph.create` 恢复正常。
