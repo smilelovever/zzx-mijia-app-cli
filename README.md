@@ -1,3 +1,14 @@
+---
+AIGC:
+  ContentProducer: '001191110102MAD55U9H0F10002'
+  ContentPropagator: '001191110102MAD55U9H0F10002'
+  Label: '1'
+  ProduceID: 'd9bc596d-e9df-4f6e-84ce-fab433b90cc1'
+  PropagateID: 'd9bc596d-e9df-4f6e-84ce-fab433b90cc1'
+  ReservedCode1: 'b3a8d148-a44d-4219-beb1-339b5cde15f5'
+  ReservedCode2: 'b3a8d148-a44d-4219-beb1-339b5cde15f5'
+---
+
 <p align="center">
   <img src="assets/zhizhuangxia-logo.png" alt="智装侠" width="420">
 </p>
@@ -9,6 +20,11 @@
 米家扫码授权后，通过 AI Agent 用自然语言管理家庭设备与云端属性、查看和运行米家 App 场景，创建或排查自动化。家中有兼容中枢时，也可读取和编写极客版自动化规则。
 
 ## 更新内容
+
+### v0.1.5 · 路由器形态的主中枢 · 待发布
+
+- 支持主中枢由路由器承担的家庭：部分家庭的中枢能力运行在主路由（如 `xiaomi.router.rp02`）上，而不再是独立的中枢网关。此前 `geek.*` 工具只按型号和规格识别 `hub|gateway`，这类家庭会误报“Select an available Central Hub from device.list.”。现在路由器形态的设备会用云端 `miIO.get_autowebconfig_url` 实际验证，只有真正响应极客版配置地址的路由器才被当作中枢，普通子路由仍会被拒绝。
+- 验证方式：同一家庭内有 1 台 rp02 主路由和 5 台 rp03 子路由时，只有 rp02 能通过，`geek.list` / `geek.get` / `geek.graph.create` 恢复正常。
 
 ### v0.1.4 · 手动场景属性编辑 · 2026-12-13
 
@@ -173,3 +189,5 @@ npm 依赖的许可证和来源归属详见[第三方依赖说明](THIRD_PARTY.m
 <p align="center">
   <img src="assets/customer-service-wecom.jpg" alt="智装侠客服企业微信二维码，可咨询设计与产品购买" width="360">
 </p>
+
+> AI生成

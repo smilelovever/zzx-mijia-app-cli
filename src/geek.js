@@ -170,6 +170,20 @@ async function saveGraph(account, ctx, graph) {
   throw Object.assign(new Error('Rule ' + id + ' could not be confirmed. Check geek.get before repeating.'), { code: 'NOT_CONFIRMED' });
 }
 
+// Some homes expose the Central Hub as a router (e.g. xiaomi.router.rp02)
+// rather than a dedicated gateway. The spec_type/model check cannot tell a
+// hub-capable router from a plain mesh node, so routers must be corroborated
+// by the cloud: only the device that actually answers
+// `miIO.get_autowebconfig_url` is a Central Hub.
+async function probeWebConfig(account, did) {
+  try {
+    const { url } = await account.transport.request('/home/rpc/' + encodeURIComponent(did), {
+      method: 'miIO.get_autowebconfig_url', params: [],
+    });
+    return typeof url === 'string' && /^https?:\/\//i.test(url);
+  } catch { return false; }
+}
+
 // The injectable connector accepts a home-scoped gateway DID, never a URL from tool input.
 export function createGeekTools(connector = connectHub) {
   const run = operation => async (account, args) => {
@@ -177,7 +191,12 @@ export function createGeekTools(connector = connectHub) {
     if (typeof homeId !== 'string' || !homeId || typeof gatewayDid !== 'string' || !/^[A-Za-z0-9._-]+$/.test(gatewayDid)) throw new Error('Select a home and gateway.');
     const devices = new Map((await account.client.listDevices(homeId)).filter(d => d.home_id === homeId).map(d => [d.did, d]));
     const hub = devices.get(gatewayDid);
-    if (!hub || hub.isOnline === false || !(/:device:(?:gateway|hub|central-hub):/.test(hub.spec_type) || /(?:^|[._-])(?:hub|gateway)(?:[._-]|$)/i.test(hub.model))) {
+    const dedicated = hub && (/:device:(?:gateway|hub|central-hub):/.test(hub.spec_type) || /(?:^|[._-])(?:hub|gateway)(?:[._-]|$)/i.test(hub.model));
+    const routerShaped = hub && (/:device:router:/.test(hub.spec_type) || /router/i.test(hub.model));
+    if (!hub || hub.isOnline === false || !(dedicated || routerShaped)) {
+      throw new Error('Select an available Central Hub from device.list.');
+    }
+    if (!dedicated && !(await probeWebConfig(account, gatewayDid))) {
       throw new Error('Select an available Central Hub from device.list.');
     }
     const router = await connector(account, gatewayDid);
